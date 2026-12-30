@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>A Little Heart</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #080609;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    canvas {
+        width: min(95vw, 700px);
+        height: min(95vw, 700px);
+    }
+</style>
+</head>
+
+<body>
+
+<canvas id="heart" width="800" height="800"></canvas>
+
+<script>
+
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+
+const N = 360;
+const outerScale = 19;
+const innerScale = 3.5;
+
+function heartX(a) {
+    return 16 * Math.pow(Math.sin(a), 3);
+}
+
+function heartY(a) {
+    return 13 * Math.cos(a)
+        - 5 * Math.cos(2*a)
+        - 2 * Math.cos(3*a)
+        - Math.cos(4*a);
+}
+
+function gradient(f) {
+    return `rgb(
+        ${Math.round(80 + 175*f)},
+        ${Math.round(4 + 65*f)},
+        ${Math.round(35 + 85*f)}
+    )`;
+}
+
+let count = 0;
+
+function drawHeart() {
+
+    ctx.clearRect(0, 0, 800, 800);
+
+    ctx.save();
+    ctx.translate(400, 400);
+
+    // Draw threads gradually
+    for (let i = 0; i < count; i++) {
+
+        const a = 2 * Math.PI * i / N;
+
+        const x1 = heartX(a) * innerScale;
+        const y1 = -heartY(a) * innerScale;
+
+        const x2 = heartX(a) * outerScale;
+        const y2 = -heartY(a) * outerScale;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+
+        ctx.strokeStyle = gradient(i / N);
+        ctx.lineWidth = 0.9;
+
+        ctx.shadowColor = "#ff287d";
+        ctx.shadowBlur = 3;
+
+        ctx.stroke();
+    }
+
+    // Small dark heart in the centre
+    if (count >= N) {
+
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+
+        for (let i = 0; i <= 360; i++) {
+
+            const a = i * Math.PI / 180;
+
+            const x = heartX(a) * 3;
+            const y = -heartY(a) * 3;
+
+            if (i === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+
+        ctx.closePath();
+        ctx.fillStyle = "#080609";
+        ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Formation speed
+    if (count < N) {
+        count += 2;
+        requestAnimationFrame(drawHeart);
+    }
+}
+
+drawHeart();
+
+</script>
+</body>
+</html>
